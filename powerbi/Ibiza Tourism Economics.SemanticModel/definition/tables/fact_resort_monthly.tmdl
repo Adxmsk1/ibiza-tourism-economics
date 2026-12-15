@@ -49,8 +49,8 @@ table fact_resort_monthly
 			VAR ma = [Mallorca Occupancy (Sel)]
 			VAR ca = [Catalonia Occupancy (Sel)]
 			RETURN IF(ib < ma,
-			    "No - Ibiza's hotels are " & FORMAT(ib, "0%") & " full in " & [Phase Text] & ", " & FORMAT((ma - ib) * 100, "0") & " points behind Mallorca's resorts, though well ahead of the Barcelona coast (" & FORMAT(ca, "0%") & ").",
-			    "In " & [Phase Text] & ", Ibiza's hotels (" & FORMAT(ib, "0%") & " full) match or beat Mallorca (" & FORMAT(ma, "0%") & ") - but in the peak months that matter most, Mallorca is fuller.")
+			    "Ibiza's hotels are " & FORMAT(ib, "0%") & " full in " & [Phase Text] & ", which is " & FORMAT((ma - ib) * 100, "0") & " points behind Mallorca's resorts but well ahead of the Barcelona coast (" & FORMAT(ca, "0%") & ").",
+			    "In " & [Phase Text] & ", Ibiza's hotels (" & FORMAT(ib, "0%") & " full) match or beat Mallorca (" & FORMAT(ma, "0%") & "), although Mallorca is fuller in the peak months.")
 		lineageTag: 4ea78714-cef0-4238-8cd9-fa40dcbeab6e
 
 	measure 'Bench Story' =
@@ -61,10 +61,10 @@ table fact_resort_monthly
 			VAR place = COUNTROWS(FILTER(t, [o] > MAXX(bestIb, [o]))) + 1
 			VAR nIb = COUNTROWS(FILTER(t, dim_resort[is_ibiza] = TRUE()))
 			RETURN
-			    "If Ibiza's hotels earn more than most, the obvious explanation is that they are fuller. This chapter tests that against five comparable Spanish beach resorts measured by the same survey: three on Mallorca, the neighbouring island with a similar summer trade, and two on the coast near Barcelona." & nl &
+			    "If Ibiza's hotels earn more than most, the obvious explanation would be that they are fuller. This page compares them with five Spanish beach resorts in the same survey, three on Mallorca, the neighbouring island with a similar summer trade, and two on the coast near Barcelona." & nl &
 			    "In " & [Phase Text] & " of " & [Resort Years Text] & ", the fullest resort was " & [Top Resort (Sel)] & ". The best Ibiza resort, " & MAXX(bestIb, dim_resort[resort_display]) & ", ranked " & place & " of " & nR & "." &
-			    IF(nIb < 3, " Only " & nIb & " of Ibiza's three resorts report in these months - the others have closed for the winter.", "") & nl &
-			    "That rules out the first lever. Ibiza does not out-earn its neighbours by filling more beds - Mallorca fills more. If the island is more profitable, the difference has to be in what each bed costs, which is where the story goes next."
+			    IF(nIb < 3, " Only " & nIb & " of Ibiza's three resorts report figures for these months, because the others close for the winter.", "") & nl &
+			    "Ibiza does not earn more than its neighbours by filling more beds, since Mallorca fills more. If the island is more profitable, the difference has to be in what each bed costs, which is what the last section looks at."
 		lineageTag: 243dc916-10d9-441e-9d17-651db3f30056
 
 	measure 'P3 Has Data' = IF(CALCULATE(COUNTROWS(fact_resort_monthly), dim_resort[resort] = "Sant Antoni de Portmany") > 0 && CALCULATE(COUNTROWS(fact_resort_monthly), dim_resort[resort] = "Sant Josep de sa Talaia") > 0, 1)
@@ -90,8 +90,8 @@ table fact_resort_monthly
 			VAR sa = [San Antonio Occupancy]
 			VAR bo = [Bossa Occupancy]
 			RETURN IF(ABS(sa - bo) < 0.01,
-			    "The island's two clubbing strips are equally full (" & FORMAT(sa, "0%") & " and " & FORMAT(bo, "0%") & ") - what separates them is who stays and for how long.",
-			    IF(sa > bo, "San Antonio", "Playa d'en Bossa") & " runs fuller in " & [Phase Text] & " (" & FORMAT(MAX(sa, bo), "0%") & " vs " & FORMAT(MIN(sa, bo), "0%") & ") - but the bigger difference is who stays.")
+			    "The island's two clubbing strips are equally full (" & FORMAT(sa, "0%") & " and " & FORMAT(bo, "0%") & "), and the difference between them is who stays and for how long.",
+			    IF(sa > bo, "San Antonio", "Playa d'en Bossa") & " runs fuller in " & [Phase Text] & " (" & FORMAT(MAX(sa, bo), "0%") & " vs " & FORMAT(MIN(sa, bo), "0%") & "), although the bigger difference is in who stays.")
 		lineageTag: d16daa7c-5618-4d2f-b920-abc3008e73ac
 
 	measure 'Resort Story' =
@@ -102,9 +102,9 @@ table fact_resort_monthly
 			VAR boG = CALCULATE(SUM(fact_resort_monthly[guests_total]), dim_resort[resort] = "Sant Josep de sa Talaia")
 			VAR boT = TOPN(1, FILTER(ADDCOLUMNS(VALUES(dim_date[month_date]), "o", [Bossa Occupancy]), NOT ISBLANK([o])), [o], DESC, dim_date[month_date], ASC)
 			RETURN
-			    "Ibiza's club economy has two centres. San Antonio, on the west coast, built the island's party reputation in the 1990s; Playa d'en Bossa, south of Ibiza Town, is now home to the biggest venues (Ushuaia, Hi Ibiza, DC-10 nearby). If one strip were taking business from the other, it should show here." & nl &
+			    "Ibiza's clubs are concentrated in two places. San Antonio, on the west coast, built the island's party reputation in the 1990s, and Playa d'en Bossa, south of Ibiza Town, now has the biggest venues (Ushuaia and Hi Ibiza, with DC-10 nearby). If one area were taking business from the other, it would show up here." & nl &
 			    "In " & [Phase Text] & " of " & [Resort Years Text] & ", San Antonio's hotels were " & FORMAT([San Antonio Occupancy], "0.0%") & " full and Playa d'en Bossa's " & FORMAT([Bossa Occupancy], "0.0%") & ". Playa d'en Bossa took " & FORMAT(boG, "#,0") & " guests to San Antonio's " & FORMAT(saG, "#,0") & ", and they stayed slightly longer (" & FORMAT(boLos, "0.0") & " nights against " & FORMAT(saLos, "0.0") & "); its fullest month was " & FORMAT(MAXX(boT, dim_date[month_date]), "mmmm yyyy") & " at " & FORMAT(MAXX(boT, [o]), "0%") & "." & nl &
-			    FORMAT([Sant Josep % Foreign], "0%") & " of Playa d'en Bossa's guests and " & FORMAT([San Antonio % Foreign], "0%") & " of San Antonio's live abroad. Both strips are full when it matters; the difference is scale and an overwhelmingly international crowd, staying a little longer. Neither strip is crowding out the other - and neither is fuller than Mallorca, which leaves price as the lever the final chapter examines."
+			    FORMAT([Sant Josep % Foreign], "0%") & " of Playa d'en Bossa's guests and " & FORMAT([San Antonio % Foreign], "0%") & " of San Antonio's live abroad. Both areas are full in the peak months, and Playa d'en Bossa is bigger, with more international guests who stay a little longer. Neither is taking guests from the other, and neither is fuller than Mallorca, so the last section looks at prices."
 		lineageTag: 9148690f-2ab0-4743-bfc1-13a2f19b160c
 
 	measure 'V Season Swing' = FORMAT(CALCULATE([Peak-to-Trough Multiple], REMOVEFILTERS(dim_date)), "0") & "x"

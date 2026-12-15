@@ -1,4 +1,4 @@
-# Data dictionary - Ibiza tourism economics
+# Data dictionary for the Ibiza tourism economics project
 
 INE (Spain's national statistics office): Encuesta de Ocupación Hotelera (hotel occupancy survey) and Indicadores de
 Rentabilidad del Sector Hotelero (hotel profitability), from the Tempus3 API (`servicios.ine.es/wstempus`).
@@ -11,10 +11,10 @@ Every month that appears in any of the tables.
 | year, month | int | |
 | month_date | date | first of the month |
 | month_name | text | |
-| season_phase | text | `Peak` (Jun-Sep), `Shoulder` (Apr, May, Oct) or `Closed` (Nov-Mar) - most hotels actually close over the winter |
+| season_phase | text | `Peak` (Jun-Sep), `Shoulder` (Apr, May, Oct) or `Closed` (Nov-Mar), since most hotels close over the winter |
 
 ## dim_resort.csv
-The resorts ("puntos turísticos" in INE) - three in Ibiza and five to compare against.
+The resorts ("puntos turísticos" in INE), three in Ibiza and five used for comparison.
 
 | Column | Type | Notes |
 |---|---|---|
@@ -24,8 +24,8 @@ The resorts ("puntos turísticos" in INE) - three in Ibiza and five to compare a
 | is_ibiza | bool | |
 
 ## fact_island_flow.csv
-One row per month for "Islas De Ibiza-Formentera" - the only Ibiza-level series that goes back to 2000. Formentera
-can't be separated out.
+One row per month for "Islas De Ibiza-Formentera", which is the only Ibiza-level series that goes back to 2000.
+Formentera can't be separated out.
 
 | Column | Type | Notes |
 |---|---|---|
@@ -35,8 +35,8 @@ can't be separated out.
 | nights_domestic, nights_foreign | float | nights stayed by each group |
 
 ## fact_resort_monthly.csv
-One row per resort per month, **from March 2024 only** - INE only started breaking it down by resort recently. If a
-resort had no hotels open that month (all of Ibiza, every winter) there's no row rather than a zero.
+One row per resort per month, from March 2024 only, because INE only started breaking the data down by resort
+recently. If a resort had no hotels open that month (all of Ibiza, every winter) there is no row for it at all.
 
 | Column | Type | Notes |
 |---|---|---|
@@ -65,6 +65,6 @@ publish ADR or RevPAR for individual islands, so these aren't Ibiza-only.
   to 2016.
 - 31 months have no island figures. All but two are winter months (November to February), when INE publishes nothing
   because most hotels are shut. The other two are May and June 2020, during the COVID lockdown.
-- April 2020 has ADR and RevPAR of 0 - hotels were closed by the lockdown.
-- 2026 only goes to August. Full-year comparisons leave it out, or compare January-August on both sides.
+- April 2020 has ADR and RevPAR of 0, because the lockdown closed the hotels.
+- 2026 only goes to August, so full-year comparisons either leave it out or compare January to August on both sides.
 - Prices are Balearics-wide (see above).

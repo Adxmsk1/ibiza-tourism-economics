@@ -54,7 +54,7 @@ def main():
     ax.bar(season.month, season.domestic, bottom=season.foreign, color=ACCENT2, label="Domestic visitors", zorder=3)
     ax.set_xticks(season.month, MONTHS)
     ax.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: f"{v/1000:.0f}k"))
-    style_ax(fig, ax, "The club season, opening to closing parties",
+    style_ax(fig, ax, "Hotel guests by month",
              "Average monthly hotel travellers, Ibiza-Formentera, 2000-2026")
     ax.legend(frameon=False, loc="upper left", bbox_to_anchor=(0, 0.97))
     
@@ -73,7 +73,7 @@ def main():
     for x, y in zip(covid.year.astype(str), covid.travellers_foreign):
         ax.annotate(f"{y/1000:.0f}k", (x, y), textcoords="offset points", xytext=(0, 4),
                     ha="center", fontsize=8.5, color=MUTED)
-    style_ax(fig, ax, "The COVID collapse, and the comeback",
+    style_ax(fig, ax, "Foreign hotel guests in August before and after COVID",
              "Foreign hotel visitors in August, each year")
     
     fig.savefig(OUT_DIR / "02_covid_recovery.png", dpi=150)
@@ -91,7 +91,7 @@ def main():
         ax.plot(sub.month_date, sub.occ_bedplaces_pct, marker="o", markersize=4,
                 color=color, label=label, linewidth=2)
     ax.yaxis.set_major_formatter(mticker.PercentFormatter())
-    style_ax(fig, ax, "San Antonio vs. Playa d'en Bossa",
+    style_ax(fig, ax, "Occupancy in San Antonio and Playa d'en Bossa",
              "Bed-place occupancy rate, by month, 2024-2026")
     ax.legend(frameon=False, loc="lower center", ncol=2)
     
@@ -128,8 +128,8 @@ def main():
     ax.axhline(0, color=INK, linewidth=0.8)
     ax.set_xticks(list(x), bridge.year.astype(str))
     ax.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: f"€{v:.0f}m"))
-    style_ax(fig, ax, "Is growth coming from more visitors, or higher prices?",
-             "Year-on-year change in a revenue proxy (foreign nights x Balearic ADR), split by cause")
+    style_ax(fig, ax, "Change in hotel income from prices and from guest numbers",
+             "Year-on-year change in estimated hotel income (foreign nights x Balearic ADR), split into price and volume")
     ax.legend(frameon=False, loc="upper left")
     
     fig.savefig(OUT_DIR / "04_price_volume_bridge.png", dpi=150)
@@ -154,7 +154,7 @@ def main():
     colors = [ACCENT if g == "Ibiza" else MUTED for g in bench.grp]
     ax.barh(bench.label, bench.occ, color=colors, zorder=3)
     ax.xaxis.set_major_formatter(mticker.PercentFormatter())
-    style_ax(fig, ax, "Does Ibiza actually run hotter than other Spanish resorts?",
+    style_ax(fig, ax, "Peak-season occupancy in Ibiza and other Spanish resorts",
              "Peak-season (Jun-Sep) bed-place occupancy rate, 2024-2026 average")
     fig.subplots_adjust(left=0.22)
     fig.savefig(OUT_DIR / "05_benchmark_occupancy.png", dpi=150)

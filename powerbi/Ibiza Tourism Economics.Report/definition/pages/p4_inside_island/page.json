@@ -1,7 +1,7 @@
 {
     "$schema":  "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
     "name":  "p4_inside_island",
-    "displayName":  "4 Inside The Island",
+    "displayName":  "4 San Antonio and Playa d\u0027en Bossa",
     "displayOption":  "FitToPage",
     "height":  720,
     "width":  1280,

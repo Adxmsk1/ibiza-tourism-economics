@@ -1,9 +1,9 @@
 # hotel data for ibiza from INE's tempus3 api (no key needed) -> data/raw
 #
 # note the three levels don't cover the same years:
-#   island (Ibiza-Formentera zone) - guests + nights, monthly from 1999
-#   resort (Eivissa, Sant Antoni, Sant Josep + the comparison resorts) - occupancy etc, only from Jan 2024
-#   province (all Balearics) - ADR and RevPAR, INE doesn't publish these any lower
+#   island (Ibiza-Formentera zone): guests + nights, monthly from 1999
+#   resort (Eivissa, Sant Antoni, Sant Josep + the comparison resorts): occupancy etc, only from Jan 2024
+#   province (all Balearics): ADR and RevPAR, INE doesn't publish these any lower
 
 import time
 from pathlib import Path
@@ -15,7 +15,7 @@ API = "https://servicios.ine.es/wstempus/js/EN"
 HEADERS = {"User-Agent": "Mozilla/5.0 (portfolio data project)"}
 OUT_DIR = Path("data/raw")
 
-# INE tables - EOH (hotel occupancy survey) and IRSH (hotel profitability)
+# INE tables: EOH (hotel occupancy survey) and IRSH (hotel profitability)
 TABLE_ZONES = 2039          # travellers & overnight stays by tourist zone
 TABLE_POINTS_FLOW = 2078    # travellers & overnight stays by tourist point (resort)
 TABLE_POINTS_STOCK = 2076   # establishments/rooms/beds/occupancy/staff by tourist point
@@ -48,7 +48,7 @@ def series_data(code: str) -> list[dict]:
 
 
 def parse_series_name(name: str) -> dict:
-    # INE names look like 'Place. Measure. bits.' - split off the place, keep the rest
+    # INE names look like 'Place. Measure. bits.': split off the place, keep the rest
     parts = [p.strip() for p in name.split(".") if p.strip()]
     return {"place": parts[0], "measure_parts": parts[1:]}
 

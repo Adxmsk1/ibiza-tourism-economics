@@ -373,7 +373,7 @@ cultureInfo en-US
 			      "State": "Generated",
 			      "Terms": [
 			        {
-			          "San Antonio - guests from abroad": {
+			          "San Antonio, guests from abroad": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",
@@ -394,7 +394,7 @@ cultureInfo en-US
 			      "State": "Generated",
 			      "Terms": [
 			        {
-			          "Playa d'en Bossa - guests from abroad": {
+			          "Playa d'en Bossa, guests from abroad": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",
@@ -772,7 +772,7 @@ cultureInfo en-US
 			      "State": "Generated",
 			      "Terms": [
 			        {
-			          "San Antonio - beds filled": {
+			          "San Antonio, beds filled": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",
@@ -793,7 +793,7 @@ cultureInfo en-US
 			      "State": "Generated",
 			      "Terms": [
 			        {
-			          "Playa d'en Bossa - beds filled": {
+			          "Playa d'en Bossa, beds filled": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",

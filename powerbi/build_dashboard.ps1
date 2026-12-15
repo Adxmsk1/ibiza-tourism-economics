@@ -79,7 +79,7 @@ RETURN SWITCH(TRUE(), n = 1, "" & mn, n = mx - mn + 1, mn & "-" & mx, n & " sele
 VAR t = FILTER(ADDCOLUMNS(VALUES(dim_date[month_name]), "v", [Avg Foreign Travellers / Month]), NOT ISBLANK([v]))
 VAR hi = MAXX(TOPN(1, t, [v], DESC, dim_date[month_name], ASC), dim_date[month_name])
 VAR lo = MAXX(TOPN(1, t, [v], ASC, dim_date[month_name], ASC), dim_date[month_name])
-RETURN "Ibiza's hotel year is won in four months: " & hi & " brings " & FORMAT([Peak-to-Trough Multiple], "#,0") & " times as many foreign guests as " & lo & ", and June to September carries " & FORMAT([Peak Season Share of Travellers], "0%") & " of all guests."
+RETURN "Most of Ibiza's hotel year happens in four months. " & hi & " brings " & FORMAT([Peak-to-Trough Multiple], "#,0") & " times as many foreign guests as " & lo & ", and June to September accounts for " & FORMAT([Peak Season Share of Travellers], "0%") & " of all guests."
 '@ }
     @{ Name = 'Season Story'; Expr = @'
 VAR nl = UNICHAR(10) & UNICHAR(10)
@@ -89,9 +89,9 @@ VAR lo = TOPN(1, t, [v], ASC, dim_date[month_name], ASC)
 VAR missing = COUNTROWS(VALUES(dim_date[month_date])) - COUNTROWS(fact_island_flow)
 VAR dom = DIVIDE([Total Domestic Travellers], [Total Travellers])
 RETURN
-    "Before asking how Ibiza's hotels make money, it helps to see when they make it. Most coastal resorts have a summer peak; Ibiza has a cliff edge, opening for the season in May (with the clubs' opening parties) and closing in October." & nl &
-    IF(COUNTROWS(VALUES(fact_island_flow[year])) = 1, "In ", "Across ") & [Flow Years Text] & ", the island's hotels averaged " & FORMAT(MAXX(hi, [v]), "#,0") & " foreign guests in " & MAXX(hi, dim_date[month_name]) & " but only " & FORMAT(MAXX(lo, [v]), "#,0") & " in " & MAXX(lo, dim_date[month_name]) & ". Guests living in Spain made up " & FORMAT(dom, "0%") & " of the total - a steadier, smaller market that matters most at the edges of the season." & nl &
-    "This shapes everything that follows. A hotel that must earn its year in four months has two levers: fill more beds in those months, or charge more for each one. The rest of this report asks which lever Ibiza has been pulling." &
+    "Before looking at how Ibiza's hotels make money, it helps to see when they make it. Most coastal resorts have a summer peak, but in Ibiza the season starts and stops abruptly, with hotels opening in May (around the clubs' opening parties) and closing in October." & nl &
+    IF(COUNTROWS(VALUES(fact_island_flow[year])) = 1, "In ", "Across ") & [Flow Years Text] & ", the island's hotels averaged " & FORMAT(MAXX(hi, [v]), "#,0") & " foreign guests in " & MAXX(hi, dim_date[month_name]) & " but only " & FORMAT(MAXX(lo, [v]), "#,0") & " in " & MAXX(lo, dim_date[month_name]) & ". Guests living in Spain made up " & FORMAT(dom, "0%") & " of the total, a smaller and more stable market that makes the most difference at the start and end of the season." & nl &
+    "A hotel that has to earn most of its year in four months can either fill more beds in those months or charge more for each one, and the rest of this report looks at which of the two Ibiza's hotels have done." &
     IF(missing > 0, nl & "(INE publishes nothing for " & missing & IF(missing = 1, " month", " months") & " of this period, almost all in winter when hotels are shut; averages use the months with figures.)", "")
 '@ }
 
@@ -135,8 +135,8 @@ RETURN MINX(rec, dim_date[year])
 VAR one = COUNTROWS(VALUES(dim_date[month])) = 1
 VAR mt = IF(one, SELECTEDVALUE(dim_date[month_name]), "the comparable months")
 VAR fr = [First Recovery Year (Sel)]
-RETURN "COVID wiped out " & FORMAT(-[COVID Change % (Sel)], "0%") & " of " & mt & "'s foreign guests in 2020" &
-    IF(NOT ISBLANK(fr), " - yet by " & fr & " they were back above 2019, and in " & [Latest Year (Sel)] & " they were " & FORMAT(ABS([Latest vs 2019 % (Sel)]), "0%") & IF([Latest vs 2019 % (Sel)] >= 0, " above", " below") & " 2019.", ", and they have not yet fully returned.")
+RETURN "COVID took away " & FORMAT(-[COVID Change % (Sel)], "0%") & " of " & mt & "'s foreign guests in 2020" &
+    IF(NOT ISBLANK(fr), ", but by " & fr & " they were back above 2019, and in " & [Latest Year (Sel)] & " they were " & FORMAT(ABS([Latest vs 2019 % (Sel)]), "0%") & IF([Latest vs 2019 % (Sel)] >= 0, " above", " below") & " 2019.", ", and they have not yet fully returned.")
 '@ }
     @{ Name = 'COVID Story'; Expr = @'
 VAR nl = UNICHAR(10) & UNICHAR(10)
@@ -146,12 +146,12 @@ VAR minM = MINX(FILTER(VALUES(dim_date[month]), [P2 Has Data] = 1), dim_date[mon
 VAR maxM = MAXX(FILTER(VALUES(dim_date[month]), [P2 Has Data] = 1), dim_date[month])
 VAR fr = [First Recovery Year (Sel)]
 RETURN
-    "The pandemic is the closest thing to a natural experiment the island has had: for one summer, the visitors simply did not come. It shows how exposed a four-month economy is, and how strong the underlying demand really was once travel reopened." & nl &
+    "For one summer during the pandemic the visitors stopped coming, which is the nearest thing the island has had to a natural experiment. It shows how exposed a four-month economy is, and how strong demand was once travel reopened." & nl &
     IF(one, mt & " 2019", "Across " & mt & ", 2019") & " brought " & FORMAT([Foreign 2019 (Sel)], "#,0") & " foreign guests to Ibiza-Formentera's hotels; the same " & IF(one, "month", "months") & " of 2020 brought " & FORMAT([Foreign 2020 (Sel)], "#,0") & " (" & FORMAT([COVID Change % (Sel)], "+0%;-0%") & ")." &
     IF(one && maxM <= 2, " January and February 2020 came before Spain's lockdown on 14 March, so they still look like a normal winter.", "") & nl &
-    IF(NOT ISBLANK(fr), "Demand bounced back fast: arrivals were above 2019 again by " & fr & ", and the latest year, " & [Latest Year (Sel)] & ", reached " & FORMAT([Latest Foreign (Sel)], "#,0") & ". ", "") &
-    "So the visitors came back - and then some. The question for the next chapters is whether hotels simply filled up again, or whether something else changed." &
-    IF(one && (maxM <= 4 || minM >= 11), nl & "Note: this is an off-season month with few guests, so the percentages swing on small numbers.", "")
+    IF(NOT ISBLANK(fr), "Demand recovered quickly, and arrivals were above 2019 again by " & fr & ", and the latest year, " & [Latest Year (Sel)] & ", reached " & FORMAT([Latest Foreign (Sel)], "#,0") & ". ", "") &
+    "The visitors came back in larger numbers than before, and the next sections look at whether hotels simply filled up again or whether something else changed." &
+    IF(one && (maxM <= 4 || minM >= 11), nl & "This is an off-season month with few guests, so the percentages can move a lot on small numbers.", "")
 '@ }
     @{ Name = 'August Foreign 2019'; Format = '#,0'; Expr = 'CALCULATE([Total Foreign Travellers], REMOVEFILTERS(dim_date), dim_date[year] = 2019, dim_date[month] = 8)' }
     @{ Name = 'August Foreign 2020'; Format = '#,0'; Expr = 'CALCULATE([Total Foreign Travellers], REMOVEFILTERS(dim_date), dim_date[year] = 2020, dim_date[month] = 8)' }
@@ -196,9 +196,9 @@ VAR V = SUMX(yrs, [Volume Effect (EUR m)])
 VAR p23 = SUMX(FILTER(ALL(dim_date[year]), dim_date[year] IN {2023, 2024, 2025}), [Price Effect (EUR m)])
 VAR v23 = SUMX(FILTER(ALL(dim_date[year]), dim_date[year] IN {2023, 2024, 2025}), [Volume Effect (EUR m)])
 RETURN IF(n = 16,
-    "The comeback was a volume story; since 2023 it has been a price story - higher room rates added " & eur & FORMAT(p23, "#,0") & "m to the revenue proxy, more guests only " & eur & FORMAT(v23, "#,0") & "m.",
+    "The recovery came from more guests, but since 2023 growth has come mainly from prices. Higher room rates added " & eur & FORMAT(p23, "#,0") & "m to estimated hotel income and more guests only " & eur & FORMAT(v23, "#,0") & "m.",
     IF(n = 1, "From " & (y1 - 1) & " to " & y1, "From " & (y1 - 1) & " to " & y2) & ", " &
-    IF(ABS(P) >= ABS(V), "price did more of the work: ", "volume did more of the work: ") &
+    IF(ABS(P) >= ABS(V), "price did more of the work, with ", "volume did more of the work, with ") &
     IF(P < 0, "-", "") & eur & FORMAT(ABS(P), "#,0") & "m from room rates against " & IF(V < 0, "-", "") & eur & FORMAT(ABS(V), "#,0") & "m from guest numbers.")
 '@ }
     @{ Name = 'Bridge Story'; Expr = @'
@@ -212,9 +212,9 @@ VAR a1 = CALCULATE(AVERAGE(fact_province_pricing[adr_eur]), REMOVEFILTERS(dim_da
 VAR n0 = CALCULATE([Foreign Nights], REMOVEFILTERS(dim_date), dim_date[year] = y1 - 1)
 VAR n1 = CALCULATE([Foreign Nights], REMOVEFILTERS(dim_date), dim_date[year] = y2)
 RETURN
-    "Ibiza's hotels are not fuller than their rivals', so where has the money come from? Each bar splits a year's change in hotel income into more guest nights (volume) and a higher price per night (price)." & nl &
-    "Between " & (y1 - 1) & " and " & y2 & ", the average Balearic room rate went from " & eur & FORMAT(a0, "0") & " to " & eur & FORMAT(a1, "0") & " a night (" & FORMAT(DIVIDE(a1 - a0, a0), "+0%;-0%") & "), while foreign guest nights went " & IF(n1 >= n0, "up ", "down ") & FORMAT(ABS(DIVIDE(n1 - n0, n0)), "0%") & ". Three acts: steady, mixed growth to 2019; the 2020 collapse and 2021-22 rebound, driven by volume; then, from 2023, a full summer market that can only grow by charging more." & nl &
-    "The latest official figures confirm it: tourists spent a record " & eur & "4.5bn in Ibiza and Formentera in 2025 while their numbers rose just 1.2% - spending per tourist per day jumped 13%, to about " & eur & "223 (IBESTAT)."
+    "Ibiza's hotels are not fuller than those in comparable resorts, so this page looks at where the extra income has come from. Each bar splits a year's change in hotel income into the part from more guest nights (volume) and the part from a higher price per night (price)." & nl &
+    "Between " & (y1 - 1) & " and " & y2 & ", the average Balearic room rate went from " & eur & FORMAT(a0, "0") & " to " & eur & FORMAT(a1, "0") & " a night (" & FORMAT(DIVIDE(a1 - a0, a0), "+0%;-0%") & "), while foreign guest nights went " & IF(n1 >= n0, "up ", "down ") & FORMAT(ABS(DIVIDE(n1 - n0, n0)), "0%") & ". Up to 2019 growth came from a mix of both. In 2020 income collapsed and the 2021-22 rebound came mostly from volume, and since 2023, with summer beds already full, growth has come mostly from higher prices." & nl &
+    "The latest official figures point the same way. Tourists spent a record " & eur & "4.5bn in Ibiza and Formentera in 2025 while their numbers rose by only 1.2%, and spending per tourist per day rose 13% to about " & eur & "223 (IBESTAT)."
 '@ }
 )
 
@@ -247,7 +247,7 @@ VAR mx = MAXX(y, fact_resort_monthly[year])
 RETURN IF(n = 1, "" & mn, mn & "-" & mx)
 '@ }
 
-    # chapter 3: fuller than rivals?
+    # section 3: comparison with other resorts
     @{ Name = 'Ibiza Occupancy (Sel)'; Format = '0.0%'; Expr = 'CALCULATE([Occupancy Rate], REMOVEFILTERS(dim_resort), dim_resort[region] = "Ibiza")' }
     @{ Name = 'Mallorca Occupancy (Sel)'; Format = '0.0%'; Expr = 'CALCULATE([Occupancy Rate], REMOVEFILTERS(dim_resort), dim_resort[region] = "Mallorca")' }
     @{ Name = 'Catalonia Occupancy (Sel)'; Format = '0.0%'; Expr = 'CALCULATE([Occupancy Rate], REMOVEFILTERS(dim_resort), dim_resort[region] = "Catalonia")' }
@@ -262,8 +262,8 @@ VAR ib = [Ibiza Occupancy (Sel)]
 VAR ma = [Mallorca Occupancy (Sel)]
 VAR ca = [Catalonia Occupancy (Sel)]
 RETURN IF(ib < ma,
-    "No - Ibiza's hotels are " & FORMAT(ib, "0%") & " full in " & [Phase Text] & ", " & FORMAT((ma - ib) * 100, "0") & " points behind Mallorca's resorts, though well ahead of the Barcelona coast (" & FORMAT(ca, "0%") & ").",
-    "In " & [Phase Text] & ", Ibiza's hotels (" & FORMAT(ib, "0%") & " full) match or beat Mallorca (" & FORMAT(ma, "0%") & ") - but in the peak months that matter most, Mallorca is fuller.")
+    "Ibiza's hotels are " & FORMAT(ib, "0%") & " full in " & [Phase Text] & ", which is " & FORMAT((ma - ib) * 100, "0") & " points behind Mallorca's resorts but well ahead of the Barcelona coast (" & FORMAT(ca, "0%") & ").",
+    "In " & [Phase Text] & ", Ibiza's hotels (" & FORMAT(ib, "0%") & " full) match or beat Mallorca (" & FORMAT(ma, "0%") & "), although Mallorca is fuller in the peak months.")
 '@ }
     @{ Name = 'Bench Story'; Expr = @'
 VAR nl = UNICHAR(10) & UNICHAR(10)
@@ -273,10 +273,10 @@ VAR bestIb = TOPN(1, FILTER(t, dim_resort[is_ibiza] = TRUE()), [o], DESC, dim_re
 VAR place = COUNTROWS(FILTER(t, [o] > MAXX(bestIb, [o]))) + 1
 VAR nIb = COUNTROWS(FILTER(t, dim_resort[is_ibiza] = TRUE()))
 RETURN
-    "If Ibiza's hotels earn more than most, the obvious explanation is that they are fuller. This chapter tests that against five comparable Spanish beach resorts measured by the same survey: three on Mallorca, the neighbouring island with a similar summer trade, and two on the coast near Barcelona." & nl &
+    "If Ibiza's hotels earn more than most, the obvious explanation would be that they are fuller. This page compares them with five Spanish beach resorts in the same survey, three on Mallorca, the neighbouring island with a similar summer trade, and two on the coast near Barcelona." & nl &
     "In " & [Phase Text] & " of " & [Resort Years Text] & ", the fullest resort was " & [Top Resort (Sel)] & ". The best Ibiza resort, " & MAXX(bestIb, dim_resort[resort_display]) & ", ranked " & place & " of " & nR & "." &
-    IF(nIb < 3, " Only " & nIb & " of Ibiza's three resorts report in these months - the others have closed for the winter.", "") & nl &
-    "That rules out the first lever. Ibiza does not out-earn its neighbours by filling more beds - Mallorca fills more. If the island is more profitable, the difference has to be in what each bed costs, which is where the story goes next."
+    IF(nIb < 3, " Only " & nIb & " of Ibiza's three resorts report figures for these months, because the others close for the winter.", "") & nl &
+    "Ibiza does not earn more than its neighbours by filling more beds, since Mallorca fills more. If the island is more profitable, the difference has to be in what each bed costs, which is what the last section looks at."
 '@ }
 
     # chapter 4: inside the island
@@ -289,8 +289,8 @@ RETURN
 VAR sa = [San Antonio Occupancy]
 VAR bo = [Bossa Occupancy]
 RETURN IF(ABS(sa - bo) < 0.01,
-    "The island's two clubbing strips are equally full (" & FORMAT(sa, "0%") & " and " & FORMAT(bo, "0%") & ") - what separates them is who stays and for how long.",
-    IF(sa > bo, "San Antonio", "Playa d'en Bossa") & " runs fuller in " & [Phase Text] & " (" & FORMAT(MAX(sa, bo), "0%") & " vs " & FORMAT(MIN(sa, bo), "0%") & ") - but the bigger difference is who stays.")
+    "The island's two clubbing strips are equally full (" & FORMAT(sa, "0%") & " and " & FORMAT(bo, "0%") & "), and the difference between them is who stays and for how long.",
+    IF(sa > bo, "San Antonio", "Playa d'en Bossa") & " runs fuller in " & [Phase Text] & " (" & FORMAT(MAX(sa, bo), "0%") & " vs " & FORMAT(MIN(sa, bo), "0%") & "), although the bigger difference is in who stays.")
 '@ }
     @{ Name = 'Resort Story'; Expr = @'
 VAR nl = UNICHAR(10) & UNICHAR(10)
@@ -300,9 +300,9 @@ VAR saG = CALCULATE(SUM(fact_resort_monthly[guests_total]), dim_resort[resort] =
 VAR boG = CALCULATE(SUM(fact_resort_monthly[guests_total]), dim_resort[resort] = "Sant Josep de sa Talaia")
 VAR boT = TOPN(1, FILTER(ADDCOLUMNS(VALUES(dim_date[month_date]), "o", [Bossa Occupancy]), NOT ISBLANK([o])), [o], DESC, dim_date[month_date], ASC)
 RETURN
-    "Ibiza's club economy has two centres. San Antonio, on the west coast, built the island's party reputation in the 1990s; Playa d'en Bossa, south of Ibiza Town, is now home to the biggest venues (Ushuaia, Hi Ibiza, DC-10 nearby). If one strip were taking business from the other, it should show here." & nl &
+    "Ibiza's clubs are concentrated in two places. San Antonio, on the west coast, built the island's party reputation in the 1990s, and Playa d'en Bossa, south of Ibiza Town, now has the biggest venues (Ushuaia and Hi Ibiza, with DC-10 nearby). If one area were taking business from the other, it would show up here." & nl &
     "In " & [Phase Text] & " of " & [Resort Years Text] & ", San Antonio's hotels were " & FORMAT([San Antonio Occupancy], "0.0%") & " full and Playa d'en Bossa's " & FORMAT([Bossa Occupancy], "0.0%") & ". Playa d'en Bossa took " & FORMAT(boG, "#,0") & " guests to San Antonio's " & FORMAT(saG, "#,0") & ", and they stayed slightly longer (" & FORMAT(boLos, "0.0") & " nights against " & FORMAT(saLos, "0.0") & "); its fullest month was " & FORMAT(MAXX(boT, dim_date[month_date]), "mmmm yyyy") & " at " & FORMAT(MAXX(boT, [o]), "0%") & "." & nl &
-    FORMAT([Sant Josep % Foreign], "0%") & " of Playa d'en Bossa's guests and " & FORMAT([San Antonio % Foreign], "0%") & " of San Antonio's live abroad. Both strips are full when it matters; the difference is scale and an overwhelmingly international crowd, staying a little longer. Neither strip is crowding out the other - and neither is fuller than Mallorca, which leaves price as the lever the final chapter examines."
+    FORMAT([Sant Josep % Foreign], "0%") & " of Playa d'en Bossa's guests and " & FORMAT([San Antonio % Foreign], "0%") & " of San Antonio's live abroad. Both areas are full in the peak months, and Playa d'en Bossa is bigger, with more international guests who stay a little longer. Neither is taking guests from the other, and neither is fuller than Mallorca, so the last section looks at prices."
 '@ }
 
     # verdict scorecard (always the full record)
@@ -328,7 +328,7 @@ RETURN UNICHAR(8364) & FORMAT(p23, "0") & "m  vs  " & UNICHAR(8364) & FORMAT(v23
 )
 
 # ibiza layout
-# different layout to the F1 one - sunset header, stats down the left, chart on top, story underneath
+# different layout from the F1 report: sunset header, stats down the left, chart at the top and commentary underneath
 $ChartPos = @(316, 116, 944, 352)
 
 function New-SunsetStrip($ReportDir) {
@@ -400,9 +400,9 @@ Add-ReportImage $rpt (Join-Path $PSScriptRoot 'assets\cover.png') 'ibiza_cover.p
 $v = Cover-Page-Band -Prefix $p -ImageItem 'ibiza_cover.png' -BandColor '#0F2A3F' -KickerColor $C.Sun `
     -Kicker 'Ibiza hotel economics, 2000-2026' `
     -TitleText 'The business of the White Isle' `
-    -SubtitleText "Ibiza's hotels are among Spain's most profitable. Is that because they are fuller than everyone else - or because they charge more?" `
-    -Contents @('The season: a year won in four months', 'The shock: COVID, and the comeback', 'Fuller than rivals? Ibiza vs Mallorca', 'Inside the island: San Antonio vs Bossa', 'Price or volume: where growth comes from') `
-    -Footer 'Data: Spain''s National Statistics Institute (INE), hotel occupancy & profitability surveys.' `
+    -SubtitleText "Ibiza's hotels are among the most profitable in Spain. This report looks at whether that is because they are fuller than hotels elsewhere or because they charge more." `
+    -Contents @('The season', 'COVID and the recovery', 'Ibiza and Mallorca compared', 'San Antonio and Playa d''en Bossa', 'Price and volume') `
+    -Footer 'Data from the hotel occupancy and profitability surveys of Spain''s National Statistics Institute (INE).' `
     -Stats @(
         , @($isl, 'Peak-to-Trough Multiple', 'Peak vs quiet month, foreign guests', '#F7B267')
         , @('fact_province_pricing', 'Cover Room Rate Shift', "Avg hotel room rate, 2014 $([char]0x2192) 2026", '#FFFFFF')
@@ -416,7 +416,7 @@ $slicers = Header-Slicers @(
     , @("${p}_slicer_year", 'dim_date', 'year', 'Year', $isl, 'Flow Has Data')
     , @("${p}_slicer_era", 'dim_date', 'era', 'Era', $isl, 'Flow Has Data')
 )
-$v = Page-Chrome $p "A year won in four months" 'Average hotel guests arriving each month, Ibiza-Formentera, 2000-2026: foreign (blue) and Spanish residents (turquoise).' $src $slicers $Band 'Part one: the season'
+$v = Page-Chrome $p "Most hotel guests arrive between June and September" 'Average hotel guests arriving each month, Ibiza-Formentera, 2000-2026: foreign (blue) and Spanish residents (turquoise).' $src $slicers $Band 'Part 1   The season'
 $v += Card-Row $p @(
     , @($isl, 'Busiest Month Card', 'Busiest month: avg foreign guests', $C.Amber, 20)
     , @($isl, 'Quietest Month Card', 'Quietest month: avg foreign guests', $C.Teal, 20)
@@ -438,12 +438,12 @@ $v += New-Visual "${p}_chart" 'columnChart' $ChartPos `
     }) `
     -Container @{ title = (Title 'Average hotel guests arriving per month') }
 $v += Story-Panel $p $isl 'Season Headline' 'Season Story' 'Hotel guests = people checking in to hotels (a week-long stay counts once); holiday flats and villas are not included. Ibiza-Formentera is the only Ibiza-level series back to 2000. Peak = June-September, shoulder = April, May and October; most hotels close November-March.'
-$pages += @{ Name = 'p1_season'; DisplayName = '1 The Season'; Visuals = $v }
+$pages += @{ Name = 'p1_season'; DisplayName = '1 The season'; Visuals = $v }
 
 # Chapter 2: COVID
 $p = 'p2'; $script:Z = 0
 $slicers = Header-Slicers @(, @("${p}_slicer_month", 'dim_date', 'month_name', 'Month', $isl, 'P2 Has Data', @('August'), $true))
-$v = Page-Chrome $p 'The visitors vanished for a summer - then came back stronger' 'Foreign hotel guests in the same month each year (August by default). 2020 in coral, the latest year in green.' $src $slicers $Band 'Part two: the shock'
+$v = Page-Chrome $p 'Visitors almost disappeared in 2020 and then returned in larger numbers' 'Foreign hotel guests in the same month each year (August by default). 2020 in coral, the latest year in green.' $src $slicers $Band 'Part 2   COVID'
 $v += Card-Row $p @(
     , @($isl, 'Foreign 2019 (Sel)', 'Before COVID (2019)', $C.Ink)
     , @($isl, 'Foreign 2020 (Sel)', 'During COVID (2020)', $C.Red)
@@ -464,16 +464,16 @@ $v += New-Visual "${p}_chart" 'clusteredColumnChart' $ChartPos `
     }) `
     -Container @{ title = (Title -MeasureTable $isl -Measure 'P2 Chart Title') }
 $v += Story-Panel $p $isl 'COVID Headline' 'COVID Story' 'Comparing the same month each year removes the seasonal swing. 2019 is the baseline as the last normal year. Only months with figures for both 2019 and 2020 can be chosen (INE published nothing for May-June 2020 or November-December 2019); clearing the slicer adds those months together.'
-$pages += @{ Name = 'p2_covid'; DisplayName = '2 The Shock'; Visuals = $v }
+$pages += @{ Name = 'p2_covid'; DisplayName = '2 COVID'; Visuals = $v }
 
-# Chapter 3: fuller than rivals?
+# Section 3: comparison with other resorts
 $p = 'p3'; $script:Z = 0
 $p5Has = @($frm, 'P5 Has Data')
 $slicers = Header-Slicers @(
     , @("${p}_slicer_year", 'dim_date', 'year', 'Year', $frm, 'P5 Has Data')
     , @("${p}_slicer_phase", 'dim_date', 'season_phase', 'Season phase', $frm, 'P5 Has Data', @('Peak'))
 )
-$v = Page-Chrome $p "Ibiza's hotels aren't the fullest - Mallorca's are" 'Share of hotel beds filled, by resort, 2024-2026 (peak season by default). Ibiza''s three resorts in blue, comparable resorts in sand.' $src $slicers $Band 'Part three: fuller than rivals?'
+$v = Page-Chrome $p "Mallorca's resorts are fuller than Ibiza's" 'Share of hotel beds filled, by resort, 2024-2026 (peak season by default). Ibiza''s three resorts in blue, comparable resorts in sand.' $src $slicers $Band 'Part 3   Comparison with other resorts'
 $v += Card-Row $p @(
     , @($frm, 'Ibiza Occupancy (Sel)', 'Ibiza resorts', $C.Amber)
     , @($frm, 'Mallorca Occupancy (Sel)', 'Mallorca resorts', $C.Ink)
@@ -492,7 +492,7 @@ $v += New-Visual "${p}_chart" 'clusteredBarChart' $ChartPos `
     }) `
     -Container @{ title = (Title 'Share of hotel beds filled, by resort') }
 $v += Story-Panel $p $frm 'Bench Headline' 'Bench Story' 'Bed-place occupancy = the share of all available hotel beds that were slept in. Comparison resorts: Muro, Pollenca and Alcudia (Mallorca); Sitges and Castelldefels (near Barcelona). Region figures average each resort''s months, so every resort counts equally. Resort data starts in March 2024.'
-$pages += @{ Name = 'p3_benchmark'; DisplayName = '3 Fuller Than Rivals?'; Visuals = $v; Filters = @(FilterRange 'resortyrs' 'dim_date' 'year' 2024 $null) }
+$pages += @{ Name = 'p3_benchmark'; DisplayName = '3 Other resorts'; Visuals = $v; Filters = @(FilterRange 'resortyrs' 'dim_date' 'year' 2024 $null) }
 
 # Chapter 4: inside the island
 $p = 'p4'; $script:Z = 0
@@ -500,12 +500,12 @@ $slicers = Header-Slicers @(
     , @("${p}_slicer_year", 'dim_date', 'year', 'Year', $frm, 'P3 Has Data')
     , @("${p}_slicer_phase", 'dim_date', 'season_phase', 'Season phase', $frm, 'P3 Has Data', @('Peak'))
 )
-$v = Page-Chrome $p 'Two party strips, equally full - but not the same crowd' 'Share of hotel beds filled each month, San Antonio vs Playa d''en Bossa (part of Sant Josep), 2024-2026.' $src $slicers $Band 'Part four: inside the island'
+$v = Page-Chrome $p 'San Antonio and Playa d''en Bossa are equally full but attract different guests' 'Share of hotel beds filled each month, San Antonio vs Playa d''en Bossa (part of Sant Josep), 2024-2026.' $src $slicers $Band 'Part 4   San Antonio and Playa d''en Bossa'
 $v += Card-Row $p @(
-    , @($frm, 'San Antonio Occupancy', 'San Antonio - beds filled', $C.Red)
-    , @($frm, 'Bossa Occupancy', "Playa d'en Bossa - beds filled", $C.Amber)
-    , @($frm, 'San Antonio % Foreign', 'San Antonio - guests from abroad', $C.Red)
-    , @($frm, 'Sant Josep % Foreign', "Playa d'en Bossa - guests from abroad", $C.Amber)
+    , @($frm, 'San Antonio Occupancy', 'San Antonio, beds filled', $C.Red)
+    , @($frm, 'Bossa Occupancy', "Playa d'en Bossa, beds filled", $C.Amber)
+    , @($frm, 'San Antonio % Foreign', 'San Antonio, guests from abroad', $C.Red)
+    , @($frm, 'Sant Josep % Foreign', "Playa d'en Bossa, guests from abroad", $C.Amber)
 )
 $v += New-Visual "${p}_chart" 'lineChart' $ChartPos `
     -Query @{
@@ -523,13 +523,13 @@ $v += New-Visual "${p}_chart" 'lineChart' $ChartPos `
         legend     = (Props @{ show = (L $true); position = (L 'Top'); labelColor = (Solid $C.Ink); fontSize = (L 10D) })
     }) `
     -Container @{ title = (Title 'Share of beds filled, every month with figures (hotels close in winter)') }
-$v += Story-Panel $p $frm 'Resort Headline' 'Resort Story' 'The chart always shows every month for context; the cards and story follow the Year and Season phase slicers. Playa d''en Bossa is reported within Sant Josep de sa Talaia, which also includes quieter coves. Average stay = nights / guests.'
-$pages += @{ Name = 'p4_inside_island'; DisplayName = '4 Inside The Island'; Visuals = $v; NoFilter = @(, @('p4_slicer_phase', 'p4_chart')); Filters = @(FilterRange 'resortyrs' 'dim_date' 'year' 2024 $null) }
+$v += Story-Panel $p $frm 'Resort Headline' 'Resort Story' 'The chart always shows every month for context; the cards and commentary follow the Year and Season phase slicers. Playa d''en Bossa is reported within Sant Josep de sa Talaia, which also includes quieter coves. Average stay = nights / guests.'
+$pages += @{ Name = 'p4_inside_island'; DisplayName = '4 San Antonio and Playa d''en Bossa'; Visuals = $v; NoFilter = @(, @('p4_slicer_phase', 'p4_chart')); Filters = @(FilterRange 'resortyrs' 'dim_date' 'year' 2024 $null) }
 
 # Chapter 5: price or volume
 $p = 'p5'; $script:Z = 0
 $slicers = Header-Slicers @(, @("${p}_slicer_year", 'dim_date', 'year', 'Year', $isl, 'P4 Has Data'))
-$v = Page-Chrome $p 'Growth now comes from higher prices, not more visitors' 'Year-on-year change in hotel income (foreign guest nights x average room rate), split into a price part and a volume part.' $src $slicers $Band 'Part five: price or volume?'
+$v = Page-Chrome $p 'Since 2023 growth has come mostly from higher prices' 'Year-on-year change in hotel income (foreign guest nights x average room rate), split into a price part and a volume part.' $src $slicers $Band 'Part 5   Price and volume'
 $v += Card-Row $p @(
     , @($isl, 'Sel Price Effect (EUR m)', 'From higher room rates', $C.Sun)
     , @($isl, 'Sel Volume Effect (EUR m)', 'From more guest nights', $C.Amber)
@@ -550,14 +550,14 @@ $v += New-Visual "${p}_chart" 'clusteredColumnChart' $ChartPos `
         legend    = (Props @{ show = (L $true); position = (L 'Top'); labelColor = (Solid $C.Ink); fontSize = (L 10D) })
     }) `
     -Container @{ title = (Title 'Where each year''s change in hotel income came from, EUR millions') }
-$v += Story-Panel $p $isl 'Bridge Headline' 'Bridge Story' 'Method: a price-volume bridge. Price part = (this year''s room rate - last year''s) x last year''s nights. Volume part = this year''s rate x (this year''s nights - last year''s). They add up exactly to the total change. Hotel income is a proxy (INE does not publish revenue); room rates cover all the Balearics; 2026 is excluded as it runs only to August. 2025 spending: IBESTAT, via Forbes Spain.'
-$pages += @{ Name = 'p5_price_volume'; DisplayName = '5 Price Or Volume'; Visuals = $v; Filters = @(FilterRange 'yrs' 'dim_date' 'year' 2010 2025) }
+$v += Story-Panel $p $isl 'Bridge Headline' 'Bridge Story' 'This uses a price and volume bridge. The price part is the change in room rate multiplied by last year''s nights, and the volume part is this year''s rate multiplied by the change in nights, so the two add up exactly to the total change. Hotel income is estimated because INE does not publish revenue, room rates cover all of the Balearics, and 2026 is left out because it only runs to August. 2025 spending: IBESTAT, via Forbes Spain.'
+$pages += @{ Name = 'p5_price_volume'; DisplayName = '5 Price and volume'; Visuals = $v; Filters = @(FilterRange 'yrs' 'dim_date' 'year' 2010 2025) }
 
 # Verdict
 $p = 'p6'; $script:Z = 0
 $G = '#0E7C7B'; $O = '#E8623F'; $B = '#1B6CA8'
-$v = Verdict-Page -Prefix $p -Kicker 'So: fuller, or pricier?' -TitleText "Ibiza doesn't fill more beds - it charges more for them" `
-    -SubtitleText 'The headline result from each chapter, measured over the full record.' -Footer $src -ValueHeader 'RESULT' -HeaderY 110 `
+$v = Verdict-Page -Prefix $p -Kicker 'SUMMARY' -TitleText "Ibiza's hotels earn more by charging more, not by filling more beds" `
+    -SubtitleText 'The main result from each section, measured over the full period.' -Footer $src -ValueHeader 'RESULT' -HeaderY 110 `
     -Rows @(
         , @($frm, 'V Season Swing', 'Busiest vs quietest month', 'Foreign hotel guests, August vs January, 2000-2026 average.', 'Extreme', $O)
         , @($frm, 'V Peak Share', 'Guests arriving June-September', 'Share of all hotel guests in the four peak months.', 'Concentrated', $O)
@@ -568,13 +568,13 @@ $v = Verdict-Page -Prefix $p -Kicker 'So: fuller, or pricier?' -TitleText "Ibiza
         , @($frm, 'V Room Rate', 'Average room rate, 2014 to 2026', 'Balearic average daily rate per occupied room.', 'Doubled', $G)
     ) `
     -Takeaways @(
-        , @('A four-month economy', 'Ibiza''s hotels earn most of their year between June and September, when August brings over a hundred times January''s foreign guests. That makes the island unusually exposed to any shock to the summer.')
-        , @('Demand is not the problem', 'COVID erased four-fifths of the August trade in 2020, yet arrivals were back above 2019 by 2022 and have kept rising. People want to come to Ibiza.')
-        , @('But Ibiza is not the fullest', 'In peak season Mallorca''s resorts fill more of their beds. Inside Ibiza, San Antonio and Playa d''en Bossa run level - full when it matters, but no fuller than their rivals.')
-        , @('The money is in the price', 'With summer beds already full, growth since 2023 has come mostly from room rates, which have roughly doubled since 2014. The latest figures agree: in 2025 visitors spent a record €4.5bn on Ibiza and Formentera while their numbers rose just 1.2% (IBESTAT). A pricing story, not a crowding story.')
-        , @('What to watch', 'Room rates here cover all four Balearic islands, and resort-level data only starts in 2024. As more years arrive, the key question is how far prices can keep rising before demand starts to fall.')
+        , @('Most of the year's trade is in summer', 'Ibiza''s hotels earn most of their year between June and September, and August brings over a hundred times as many foreign guests as January, which leaves the island very exposed to anything that disrupts the summer.')
+        , @('Demand recovered quickly after COVID', 'COVID took away four-fifths of the August trade in 2020, but arrivals were back above 2019 by 2022 and have kept rising since.')
+        , @('Ibiza is not the fullest', 'In peak season Mallorca''s resorts fill more of their beds. Within Ibiza, San Antonio and Playa d''en Bossa are about equally full in the peak months, and neither is fuller than the Mallorca resorts.')
+        , @('Growth has come from prices', 'With summer beds already full, growth since 2023 has come mostly from room rates, which have roughly doubled since 2014. The latest figures agree, with visitors spending a record €4.5bn on Ibiza and Formentera in 2025 while their numbers rose by only 1.2% (IBESTAT).')
+        , @('Limits of the data', 'Room rates here cover all four Balearic islands, and resort-level data only starts in 2024. As more years are added, the main thing to look for is how far prices can keep rising before demand starts to fall.')
     )
-$pages += @{ Name = 'p6_verdict'; DisplayName = 'Verdict'; Visuals = $v }
+$pages += @{ Name = 'p6_verdict'; DisplayName = 'Summary'; Visuals = $v }
 
 Write-Report $rpt $pages $args[0]
 "Ibiza dashboard written: $($pages.Count) pages"
