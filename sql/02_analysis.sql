@@ -1,8 +1,4 @@
--- ibiza hotel analysis. island level 2000-26, resorts 2024-26, prices only for the whole Balearics (2008-26)
--- queries tagged '-- @name:' for run_analysis.py
-
 -- @name: season_shape
--- average foreign guests by month, 2000-2026
 select
     month,
     round(avg(travellers_foreign), 0) as avg_travellers_foreign,
@@ -12,14 +8,12 @@ group by month
 order by month;
 
 -- @name: covid_collapse_and_recovery
--- august foreign guests 2015-2026
 select year, travellers_foreign
 from island_flow_clean
 where month = 8 and year between 2015 and 2026
 order by year;
 
 -- @name: recovery_vs_2019
--- full years vs 2019 (2026 left out, it only goes to august)
 with yearly as (
     select year, sum(travellers_foreign) as total_foreign
     from island_flow_clean
@@ -36,7 +30,6 @@ from yearly y, baseline b
 order by y.year;
 
 -- @name: recovery_vs_2019_ytd
--- jan-aug only so 2026 can be compared fairly
 select
     year, sum(travellers_foreign) as jan_aug_foreign
 from island_flow_clean
@@ -45,7 +38,6 @@ group by year
 order by year;
 
 -- @name: san_antonio_vs_bossa
--- san antonio vs sant josep (playa d'en bossa) month by month
 select
     resort, month, year,
     guests_total, nights_total, avg_length_of_stay_nights,
@@ -55,7 +47,6 @@ where resort in ('Sant Antoni de Portmany', 'Sant Josep de sa Talaia')
 order by resort, year, month;
 
 -- @name: foreign_visitor_mix_by_resort
--- share of guests from abroad, per resort
 select
     resort,
     sum(guests_domestic) as guests_domestic,
@@ -67,7 +58,6 @@ group by resort
 order by pct_foreign desc;
 
 -- @name: ibiza_price_premium
--- balearic room rate (ADR) vs 2008
 select
     year,
     round(avg(adr_eur), 2) as avg_adr_eur,
@@ -78,7 +68,6 @@ group by year
 order by year;
 
 -- @name: price_volume_bridge
--- yoy change in income split into price and volume
 with nights_by_year as (
     select year, sum(nights_foreign) as nights_foreign
     from island_flow_clean
@@ -113,7 +102,6 @@ where prior_revenue is not null
 order by year;
 
 -- @name: benchmark_occupancy_comparison
--- peak season occupancy, ibiza resorts vs the comparison resorts
 select
     resort,
     case when resort in ('Eivissa', 'Sant Antoni de Portmany', 'Sant Josep de sa Talaia')

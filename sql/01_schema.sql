@@ -1,7 +1,3 @@
--- INE squashes several dimensions into one series name, e.g.
--- 'Travellers / Baleares (Illes): Islas De Ibiza-Formentera / Residents in Spain'
--- so these views split that out and pivot to one row per place and month
-
 create or replace view island_flow_clean as
 select
     zone,
@@ -50,7 +46,6 @@ select
 from province_pricing
 group by year, month;
 
--- resort x month, with average stay worked out as nights / guests
 create or replace view ibiza_resort_monthly as
 select
     f.resort, f.month_date, f.year, f.month,

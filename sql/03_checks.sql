@@ -1,7 +1,3 @@
--- data checks, run by scripts/check_data.py after build_db.py.
--- each query returns the rows that break the rule, so an empty result is a pass.
--- each check starts with an @check comment, same idea as the @name blocks in 02_analysis.sql
-
 -- @check: island_one_row_per_month
 select zone, month_date, count(*) as n
 from island_flow_clean
@@ -9,14 +5,12 @@ group by all
 having count(*) > 1;
 
 -- @check: island_measures_all_parsed
--- if INE renames a series, the pivot in 01_schema.sql stops matching it and the column comes out empty
 select month_date
 from island_flow_clean
 where travellers_domestic is null or travellers_foreign is null
    or nights_domestic is null or nights_foreign is null;
 
 -- @check: island_summers_all_present
--- winter months are sometimes missing (INE publishes nothing when most hotels are shut), but July and August never should be
 select m.month_date
 from (
     select make_date(y, mo, 1) as month_date
@@ -37,7 +31,6 @@ from (values ('Eivissa'), ('Sant Antoni de Portmany'), ('Sant Josep de sa Talaia
 anti join (select distinct resort from resort_flow_clean) f using (resort);
 
 -- @check: resort_flow_matches_stock
--- guests/nights and occupancy come from two different INE tables; every month in one should be in the other
 select resort, month_date
 from resort_flow_clean
 anti join resort_stock_clean using (resort, month_date);
@@ -60,7 +53,6 @@ from province_pricing_clean
 where adr_eur is null or revpar_eur is null;
 
 -- @check: revpar_not_above_adr
--- RevPAR is ADR x occupancy, so it can never be higher than ADR
 select month_date, adr_eur, revpar_eur
 from province_pricing_clean
 where revpar_eur > adr_eur;
