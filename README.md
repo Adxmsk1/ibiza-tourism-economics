@@ -6,8 +6,8 @@ from Spain's national statistics office (INE).
 
 ![COVID page](output/powerbi_exports/03_covid.png)
 
-The project uses Python (requests, pandas, matplotlib), SQL in DuckDB, pytest and Power BI (DAX measures, with the model
-and pages saved as TMDL and PBIR), plus PowerShell scripts that build and save the Power BI report.
+The project uses Python (requests, pandas), SQL in DuckDB, pytest and Power BI (DAX measures, with the model and pages
+saved as TMDL and PBIR).
 
 ## Data
 
