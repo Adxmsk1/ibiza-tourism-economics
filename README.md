@@ -85,7 +85,6 @@ python scripts/run_pipeline.py            # build the database from data/raw, ch
 python scripts/run_pipeline.py --ingest   # same, but pull fresh data from INE first
 pytest                                    # unit tests
 python scripts/run_analysis.py            # print the analysis queries
-python scripts/export_chart_previews.py   # matplotlib previews in output/chart_previews
 ```
 
 The Power BI report needs Power BI Desktop on Windows. Screenshots of every page are in

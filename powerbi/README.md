@@ -7,19 +7,10 @@ The report has a cover, five sections (the season, COVID, comparison with other 
 price and volume) and a summary page at the end. The commentary on each page is written by DAX measures, so it
 changes with the slicers.
 
-## Rebuilding
+## Data source
 
-```
-python ..\scripts\generate_pbip.py
-powershell -ExecutionPolicy Bypass -File build_dashboard.ps1
-powershell -ExecutionPolicy Bypass -File ..\scripts\powerbi_tools\save_with_data.ps1 -PowerBiDir . -Name "Ibiza Tourism Economics"
-```
-
-`generate_pbip.py` writes the model from `data/processed`, `build_dashboard.ps1` adds the measures and writes the pages,
-and `save_with_data.ps1` refreshes and saves in Power BI Desktop so the data is cached in the project.
-
-If you move the folder, re-run `generate_pbip.py` (the csv paths are absolute) or change the source under Transform
-data > Data source settings.
+The model loads the CSVs in `data/processed` by absolute path. If you move the folder, change the source under
+Transform data > Data source settings, then refresh.
 
 Screenshots of each page are in `output/powerbi_exports/`.
 
