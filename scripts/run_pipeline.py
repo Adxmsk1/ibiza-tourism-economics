@@ -1,7 +1,3 @@
-# runs the whole thing in order: (ingest) -> build_db -> check_data -> export_processed
-# ingest is skipped by default because the raw csvs are in the repo.
-#   python scripts/run_pipeline.py            rebuild from data/raw
-#   python scripts/run_pipeline.py --ingest   pull fresh data from INE first
 
 import subprocess
 import sys

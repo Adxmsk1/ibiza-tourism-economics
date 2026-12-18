@@ -1,16 +1,13 @@
-﻿# Ibiza hotel dashboard: extra measures for the model + all the report pages.
-# re-runnable; run save_with_data.ps1 after so the pbip opens with data in it
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\..\scripts\powerbi_tools\pbir.ps1"
 . "$PSScriptRoot\..\scripts\powerbi_tools\tmdl.ps1"
 
-# sea blue, turquoise, sunset coral/orange, sand
-$C.Amber = '#1B6CA8'   # sea blue        (primary series)
-$C.Teal = '#25A9A3'    # turquoise       (secondary series)
-$C.Red = '#E8623F'     # sunset coral    (alerts / collapse)
-$C.Green = '#0E7C7B'   # deep lagoon     (records)
-$C.Grey = '#BDB5A6'    # sand grey       (benchmarks)
-$C.Sun = '#F29E4C'     # sunset orange
+$C.Amber = '#1B6CA8'
+$C.Teal = '#25A9A3'
+$C.Red = '#E8623F'
+$C.Green = '#0E7C7B'
+$C.Grey = '#BDB5A6'
+$C.Sun = '#F29E4C'
 $C.Accent = '#E8623F'
 $C.Ink = '#0F2A3F'; $C.Muted = '#5F7385'; $C.Paper = '#F7F1E6'; $C.Rule = '#E6DCC8'
 $Band = @($C.Amber, $C.Teal, $C.Sun, $C.Red)
@@ -20,7 +17,6 @@ $Style.ContentsTitle = "What's inside"; $Style.ContentsNumber = '{0}.  '
 $def = Join-Path $PSScriptRoot 'Ibiza Tourism Economics.SemanticModel\definition'
 $rpt = Join-Path $PSScriptRoot 'Ibiza Tourism Economics.Report'
 
-# model
 if (-not (Test-ModelHas $def 'column month_short')) { Edit-Table $def 'dim_date' {
     param($t)
     $t = $t.Replace("`t`tsourceColumn: month_name`n", "`t`tsourceColumn: month_name`n`t`tsortByColumn: month`n")
@@ -34,11 +30,9 @@ if (-not (Test-ModelHas $def 'column month_short')) { Edit-Table $def 'dim_date'
 	partition dim_date
 "@.Replace("`r", ""))
 } }
-# era slicer, in date order
 Add-CalcColumn $def 'dim_date' 'era_sort' 'SWITCH(TRUE(), dim_date[year] <= 2019, 1, dim_date[year] <= 2021, 2, 3)' 'int64'
 Add-CalcColumn $def 'dim_date' 'era' 'SWITCH(TRUE(), dim_date[year] <= 2019, "Pre-COVID (to 2019)", dim_date[year] <= 2021, "COVID years (2020-21)", "Recovery (2022-26)")' 'string' 'era_sort'
 
-# old measures, not used any more
 Remove-Measures $def @('P1 Commentary', 'P2 Commentary', 'P3 Commentary', 'P4 Commentary', 'P5 Commentary',
     'Volume Effect 2021-22 (EUR m)', 'Price Effect 2023-25 (EUR m)', 'Volume Effect 2023-25 (EUR m)', 'August Bar Colour',
     'San Antonio Peak Occupancy', 'Sant Josep Peak Occupancy', 'Ibiza Peak Occupancy', 'Mallorca Peak Occupancy', 'Catalonia Peak Occupancy', 'Peak Occupancy Rate')
@@ -46,7 +40,6 @@ Remove-Measures $def @('P1 Commentary', 'P2 Commentary', 'P3 Commentary', 'P4 Co
 $eur = [char]0x20AC
 $isl = 'fact_island_flow'
 Add-ToTable $def $isl @(
-    # chapter 1: the season
     @{ Name = 'Flow Has Data'; Expr = 'IF(NOT ISBLANK([Total Foreign Travellers]), 1)' }
     @{ Name = 'Avg Foreign Travellers / Month'; Format = '#,0'; Expr = 'AVERAGE(fact_island_flow[travellers_foreign])' }
     @{ Name = 'Avg Domestic Travellers / Month'; Format = '#,0'; Expr = 'AVERAGE(fact_island_flow[travellers_domestic])' }
@@ -95,7 +88,6 @@ RETURN
     IF(missing > 0, nl & "(INE publishes nothing for " & missing & IF(missing = 1, " month", " months") & " of this period, almost all in winter when hotels are shut; averages use the months with figures.)", "")
 '@ }
 
-    # chapter 2: COVID (like-for-like months)
     @{ Name = 'P2 Has Data'; Expr = 'IF(NOT ISBLANK(CALCULATE([Total Foreign Travellers], REMOVEFILTERS(dim_date[year]), dim_date[year] = 2019)) && NOT ISBLANK(CALCULATE([Total Foreign Travellers], REMOVEFILTERS(dim_date[year]), dim_date[year] = 2020)), 1)' }
     @{ Name = 'Comparable Months'; Format = '0'; Expr = 'COUNTROWS(FILTER(VALUES(dim_date[month]), [P2 Has Data] = 1))' }
     @{ Name = 'Foreign 2019 (Sel)'; Format = '#,0'; Expr = 'CALCULATE([Total Foreign Travellers], REMOVEFILTERS(dim_date[year]), dim_date[year] = 2019, FILTER(VALUES(dim_date[month]), [P2 Has Data] = 1))' }
@@ -159,7 +151,6 @@ RETURN
     @{ Name = 'COVID August Collapse %'; Format = '+0%;-0%'; Expr = 'DIVIDE([August Foreign 2020] - [August Foreign 2019], [August Foreign 2019])' }
     @{ Name = 'August 2026 vs 2019 %'; Format = '+0%;-0%'; Expr = 'DIVIDE([August Foreign 2026] - [August Foreign 2019], [August Foreign 2019])' }
 
-    # chapter 5: price / volume bridge
     @{ Name = 'Foreign Nights'; Format = '#,0'; Expr = 'SUM(fact_island_flow[nights_foreign])' }
     @{ Name = 'Price Effect (EUR m)'; Format = "$eur#,0.0\m;-$eur#,0.0\m"; Expr = @'
 VAR y = SELECTEDVALUE(dim_date[year])
@@ -247,7 +238,6 @@ VAR mx = MAXX(y, fact_resort_monthly[year])
 RETURN IF(n = 1, "" & mn, mn & "-" & mx)
 '@ }
 
-    # section 3: comparison with other resorts
     @{ Name = 'Ibiza Occupancy (Sel)'; Format = '0.0%'; Expr = 'CALCULATE([Occupancy Rate], REMOVEFILTERS(dim_resort), dim_resort[region] = "Ibiza")' }
     @{ Name = 'Mallorca Occupancy (Sel)'; Format = '0.0%'; Expr = 'CALCULATE([Occupancy Rate], REMOVEFILTERS(dim_resort), dim_resort[region] = "Mallorca")' }
     @{ Name = 'Catalonia Occupancy (Sel)'; Format = '0.0%'; Expr = 'CALCULATE([Occupancy Rate], REMOVEFILTERS(dim_resort), dim_resort[region] = "Catalonia")' }
@@ -279,7 +269,6 @@ RETURN
     "Ibiza does not earn more than its neighbours by filling more beds, since Mallorca fills more. If the island is more profitable, the difference has to be in what each bed costs, which is what the last section looks at."
 '@ }
 
-    # chapter 4: inside the island
     @{ Name = 'P3 Has Data'; Expr = 'IF(CALCULATE(COUNTROWS(fact_resort_monthly), dim_resort[resort] = "Sant Antoni de Portmany") > 0 && CALCULATE(COUNTROWS(fact_resort_monthly), dim_resort[resort] = "Sant Josep de sa Talaia") > 0, 1)' }
     @{ Name = 'San Antonio Occupancy'; Format = '0.0%'; Expr = 'CALCULATE([Occupancy Rate], dim_resort[resort] = "Sant Antoni de Portmany")' }
     @{ Name = 'Bossa Occupancy'; Format = '0.0%'; Expr = 'CALCULATE([Occupancy Rate], dim_resort[resort] = "Sant Josep de sa Talaia")' }
@@ -305,7 +294,6 @@ RETURN
     FORMAT([Sant Josep % Foreign], "0%") & " of Playa d'en Bossa's guests and " & FORMAT([San Antonio % Foreign], "0%") & " of San Antonio's live abroad. Both areas are full in the peak months, and Playa d'en Bossa is bigger, with more international guests who stay a little longer. Neither is taking guests from the other, and neither is fuller than Mallorca, so the last section looks at prices."
 '@ }
 
-    # verdict scorecard (always the full record)
     @{ Name = 'V Season Swing'; Expr = 'FORMAT(CALCULATE([Peak-to-Trough Multiple], REMOVEFILTERS(dim_date)), "0") & "x"' }
     @{ Name = 'V Peak Share'; Expr = 'FORMAT(CALCULATE([Peak Season Share of Travellers], REMOVEFILTERS(dim_date)), "0%")' }
     @{ Name = 'V COVID'; Expr = 'FORMAT([COVID August Collapse %], "+0%;-0%") & "  " & UNICHAR(8594) & "  " & FORMAT([August 2026 vs 2019 %], "+0%;-0%")' }
@@ -327,8 +315,6 @@ RETURN UNICHAR(8364) & FORMAT(p23, "0") & "m  vs  " & UNICHAR(8364) & FORMAT(v23
     @{ Name = 'V Room Rate'; Expr = '[Cover Room Rate Shift]' }
 )
 
-# ibiza layout
-# different layout from the F1 report: sunset header, stats down the left, chart at the top and commentary underneath
 $ChartPos = @(316, 116, 944, 352)
 
 function New-SunsetStrip($ReportDir) {
@@ -342,7 +328,6 @@ function New-SunsetStrip($ReportDir) {
     $blend.Positions = @(0.0, 0.45, 0.8, 1.0)
     $br.InterpolationColors = $blend
     $g.FillRectangle($br, 0, 0, $w, $h)
-    # a low sun and gentle waves along the bottom edge
     $sun = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(70, 255, 222, 160))
     $g.FillEllipse($sun, 1640, 70, 260, 260)
     $sea = New-Object System.Drawing.Drawing2D.GraphicsPath
@@ -361,7 +346,6 @@ function Page-Chrome {
     if ($Kicker) { $v += New-TextBox "${Prefix}_kicker" @(24, 10, 800, 20) @(Para @(Run $Kicker 11 '#F7B267' -Head -Italic)) }
     $v += New-TextBox "${Prefix}_title" @(24, 26, 800, 40) @(Para @(Run $TitleText 20 '#FFFFFF' -Bold -Head))
     $v += New-TextBox "${Prefix}_subtitle" @(24, 64, 800, 28) @(Para @(Run $SubtitleText 10 '#F3E9DC'))
-    # slicers sit on top of the header image
     foreach ($s in $Slicers) { $s.position.z = 90000 + $s.position.z; $v += $s }
     $v += New-TextBox "${Prefix}_footer" @(20, 692, 1240, 22) @(Para @(Run $Footer 8 $C.Muted))
     $v
@@ -388,13 +372,11 @@ function Story-Panel($p, $table, $headMeasure, $bodyMeasure, [string]$note) {
     $out
 }
 
-# report
 $src = 'Source: INE hotel occupancy survey & hotel profitability indicators (Tempus3 API). Island = Ibiza-Formentera; resorts from Mar 2024; room rates = whole Balearic Islands. 2026 runs to August.'
 $chartW = 600
 $pages = @()
 New-SunsetStrip $rpt
 
-# Cover
 $p = 'p0'; $script:Z = 0
 Add-ReportImage $rpt (Join-Path $PSScriptRoot 'assets\cover.png') 'ibiza_cover.png'
 $v = Cover-Page-Band -Prefix $p -ImageItem 'ibiza_cover.png' -BandColor '#0F2A3F' -KickerColor $C.Sun `
@@ -410,7 +392,6 @@ $v = Cover-Page-Band -Prefix $p -ImageItem 'ibiza_cover.png' -BandColor '#0F2A3F
     )
 $pages += @{ Name = 'p0_cover'; DisplayName = 'Cover'; Visuals = $v }
 
-# Chapter 1: the season
 $p = 'p1'; $script:Z = 0
 $slicers = Header-Slicers @(
     , @("${p}_slicer_year", 'dim_date', 'year', 'Year', $isl, 'Flow Has Data')
@@ -440,7 +421,6 @@ $v += New-Visual "${p}_chart" 'columnChart' $ChartPos `
 $v += Story-Panel $p $isl 'Season Headline' 'Season Story' 'Hotel guests = people checking in to hotels (a week-long stay counts once); holiday flats and villas are not included. Ibiza-Formentera is the only Ibiza-level series back to 2000. Peak = June-September, shoulder = April, May and October; most hotels close November-March.'
 $pages += @{ Name = 'p1_season'; DisplayName = '1 The season'; Visuals = $v }
 
-# Chapter 2: COVID
 $p = 'p2'; $script:Z = 0
 $slicers = Header-Slicers @(, @("${p}_slicer_month", 'dim_date', 'month_name', 'Month', $isl, 'P2 Has Data', @('August'), $true))
 $v = Page-Chrome $p 'Visitors almost disappeared in 2020 and then returned in larger numbers' 'Foreign hotel guests in the same month each year (August by default). 2020 in coral, the latest year in green.' $src $slicers $Band 'Part 2   COVID'
@@ -466,7 +446,6 @@ $v += New-Visual "${p}_chart" 'clusteredColumnChart' $ChartPos `
 $v += Story-Panel $p $isl 'COVID Headline' 'COVID Story' 'Comparing the same month each year removes the seasonal swing. 2019 is the baseline as the last normal year. Only months with figures for both 2019 and 2020 can be chosen (INE published nothing for May-June 2020 or November-December 2019); clearing the slicer adds those months together.'
 $pages += @{ Name = 'p2_covid'; DisplayName = '2 COVID'; Visuals = $v }
 
-# Section 3: comparison with other resorts
 $p = 'p3'; $script:Z = 0
 $p5Has = @($frm, 'P5 Has Data')
 $slicers = Header-Slicers @(
@@ -494,7 +473,6 @@ $v += New-Visual "${p}_chart" 'clusteredBarChart' $ChartPos `
 $v += Story-Panel $p $frm 'Bench Headline' 'Bench Story' 'Bed-place occupancy = the share of all available hotel beds that were slept in. Comparison resorts: Muro, Pollenca and Alcudia (Mallorca); Sitges and Castelldefels (near Barcelona). Region figures average each resort''s months, so every resort counts equally. Resort data starts in March 2024.'
 $pages += @{ Name = 'p3_benchmark'; DisplayName = '3 Other resorts'; Visuals = $v; Filters = @(FilterRange 'resortyrs' 'dim_date' 'year' 2024 $null) }
 
-# Chapter 4: inside the island
 $p = 'p4'; $script:Z = 0
 $slicers = Header-Slicers @(
     , @("${p}_slicer_year", 'dim_date', 'year', 'Year', $frm, 'P3 Has Data')
@@ -526,7 +504,6 @@ $v += New-Visual "${p}_chart" 'lineChart' $ChartPos `
 $v += Story-Panel $p $frm 'Resort Headline' 'Resort Story' 'The chart always shows every month for context; the cards and commentary follow the Year and Season phase slicers. Playa d''en Bossa is reported within Sant Josep de sa Talaia, which also includes quieter coves. Average stay = nights / guests.'
 $pages += @{ Name = 'p4_inside_island'; DisplayName = '4 San Antonio and Playa d''en Bossa'; Visuals = $v; NoFilter = @(, @('p4_slicer_phase', 'p4_chart')); Filters = @(FilterRange 'resortyrs' 'dim_date' 'year' 2024 $null) }
 
-# Chapter 5: price or volume
 $p = 'p5'; $script:Z = 0
 $slicers = Header-Slicers @(, @("${p}_slicer_year", 'dim_date', 'year', 'Year', $isl, 'P4 Has Data'))
 $v = Page-Chrome $p 'Since 2023 growth has come mostly from higher prices' 'Year-on-year change in hotel income (foreign guest nights x average room rate), split into a price part and a volume part.' $src $slicers $Band 'Part 5   Price and volume'
@@ -553,7 +530,6 @@ $v += New-Visual "${p}_chart" 'clusteredColumnChart' $ChartPos `
 $v += Story-Panel $p $isl 'Bridge Headline' 'Bridge Story' 'This uses a price and volume bridge. The price part is the change in room rate multiplied by last year''s nights, and the volume part is this year''s rate multiplied by the change in nights, so the two add up exactly to the total change. Hotel income is estimated because INE does not publish revenue, room rates cover all of the Balearics, and 2026 is left out because it only runs to August. 2025 spending: IBESTAT, via Forbes Spain.'
 $pages += @{ Name = 'p5_price_volume'; DisplayName = '5 Price and volume'; Visuals = $v; Filters = @(FilterRange 'yrs' 'dim_date' 'year' 2010 2025) }
 
-# Verdict
 $p = 'p6'; $script:Z = 0
 $G = '#0E7C7B'; $O = '#E8623F'; $B = '#1B6CA8'
 $v = Verdict-Page -Prefix $p -Kicker 'SUMMARY' -TitleText "Ibiza's hotels earn more by charging more, not by filling more beds" `

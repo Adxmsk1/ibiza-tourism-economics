@@ -1,4 +1,3 @@
-# raw csvs -> ibiza.duckdb, then applies sql/01_schema.sql
 
 from pathlib import Path
 

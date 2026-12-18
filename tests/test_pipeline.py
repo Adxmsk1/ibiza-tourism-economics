@@ -1,4 +1,3 @@
-# the parsing and the pivot, tested on a few hand-made rows rather than the real INE data
 
 from pathlib import Path
 

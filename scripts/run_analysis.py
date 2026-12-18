@@ -1,4 +1,3 @@
-# runs the named queries in sql/02_analysis.sql against ibiza.duckdb
 
 import re
 from pathlib import Path

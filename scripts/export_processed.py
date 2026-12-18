@@ -1,5 +1,3 @@
-# star schema from ibiza.duckdb -> data/processed (what power bi reads).
-# the fact queries are sorted so re-running gives identical files (and a clean git diff)
 
 from pathlib import Path
 
@@ -32,7 +30,6 @@ def main():
     con = duckdb.connect(str(DB_PATH), read_only=True)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    # dim_date covers every month in any table so nothing's left without a match
     months = con.execute("""
         select distinct year, month from (
             select year, month from island_flow_clean

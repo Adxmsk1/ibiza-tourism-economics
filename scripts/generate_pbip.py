@@ -1,4 +1,3 @@
-# builds the power bi project (pbip, tmdl) from the csvs in data/processed
 
 import uuid
 from pathlib import Path
@@ -45,7 +44,6 @@ def guid() -> str:
 
 
 def infer_columns(csv_path: Path) -> list[tuple[str, str]]:
-    # read types off the csv. use pandas' is_* checks: pandas 3 calls dates datetime64[us] so string matching broke
     df = pd.read_csv(csv_path, nrows=500)
     for col in df.columns:
         if col.endswith("_date") or col == "date":
@@ -72,7 +70,6 @@ def m_source(csv_name: str, columns: list[tuple[str, str]]) -> str:
                   "boolean": "type logical", "dateTime": "type date"}
     type_pairs = ", ".join(f'{{"{c}", {m_type_map[t]}}}' for c, t in columns)
     return (
-        # M has to be indented further than 'source =' or TMDL throws 'invalid indentation'
         "\t\t\t\tlet\n"
         f'\t\t\t\t    Source = Csv.Document(File.Contents("{DATA_DIR}\\{csv_name}"), '
         '[Delimiter=",", Columns=' + str(len(columns)) + ', Encoding=65001, QuoteStyle=QuoteStyle.Csv]),\n'
@@ -122,7 +119,6 @@ def main():
     shutil.rmtree(sm_dir, ignore_errors=True)
     shutil.rmtree(rpt_dir, ignore_errors=True)
 
-    # .pbip
     write_file(OUT_DIR / f"{PROJECT_NAME}.pbip", f"""{{
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/pbip/pbipProperties/1.0.0/schema.json",
   "version": "1.0",
@@ -139,7 +135,6 @@ def main():
 }}
 """)
 
-    # SemanticModel scaffolding
     write_file(sm_dir / ".platform", f"""{{
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
   "metadata": {{
@@ -183,7 +178,6 @@ def main():
         rel_lines.append("")
     write_file(sm_dir / "definition" / "relationships.tmdl", "\n".join(rel_lines))
 
-    # empty report shell: powerbi/build_dashboard.ps1 fills in the pages
     write_file(rpt_dir / ".platform", f"""{{
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
   "metadata": {{

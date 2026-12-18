@@ -1,9 +1,3 @@
-# hotel data for ibiza from INE's tempus3 api (no key needed) -> data/raw
-#
-# note the three levels don't cover the same years:
-#   island (Ibiza-Formentera zone): guests + nights, monthly from 1999
-#   resort (Eivissa, Sant Antoni, Sant Josep + the comparison resorts): occupancy etc, only from Jan 2024
-#   province (all Balearics): ADR and RevPAR, INE doesn't publish these any lower
 
 import time
 from pathlib import Path
@@ -15,15 +9,13 @@ API = "https://servicios.ine.es/wstempus/js/EN"
 HEADERS = {"User-Agent": "Mozilla/5.0 (portfolio data project)"}
 OUT_DIR = Path("data/raw")
 
-# INE tables: EOH (hotel occupancy survey) and IRSH (hotel profitability)
-TABLE_ZONES = 2039          # travellers & overnight stays by tourist zone
-TABLE_POINTS_FLOW = 2078    # travellers & overnight stays by tourist point (resort)
-TABLE_POINTS_STOCK = 2076   # establishments/rooms/beds/occupancy/staff by tourist point
-TABLE_ADR_PROVINCE = 2059   # Average Daily Rate by province
-TABLE_REVPAR_PROVINCE = 2057  # RevPAR by province
+TABLE_ZONES = 2039
+TABLE_POINTS_FLOW = 2078
+TABLE_POINTS_STOCK = 2076
+TABLE_ADR_PROVINCE = 2059
+TABLE_REVPAR_PROVINCE = 2057
 
 RESORTS = ["Eivissa", "Sant Antoni de Portmany", "Sant Josep de sa Talaia"]
-# no Palma or Calvia in this INE panel, so Mallorca = the resort towns it does track
 BENCHMARK_RESORTS = ["Alcúdia", "Muro", "Pollença", "Sitges", "Castelldefels"]
 
 
@@ -48,7 +40,6 @@ def series_data(code: str) -> list[dict]:
 
 
 def parse_series_name(name: str) -> dict:
-    # INE names look like 'Place. Measure. bits.': split off the place, keep the rest
     parts = [p.strip() for p in name.split(".") if p.strip()]
     return {"place": parts[0], "measure_parts": parts[1:]}
 
@@ -79,7 +70,6 @@ def fetch_point_series(table_id: int, places: list[str]) -> pd.DataFrame:
 
 def fetch_province_series(table_id: int, label: str) -> pd.DataFrame:
     meta = series_metadata(table_id)
-    # where there are duplicates, take the older EOT codes (longer history)
     target = [s for s in meta if "Balears" in s["Nombre"] and "variation" not in s["Nombre"].lower()]
     rows = []
     for s in target:
@@ -89,7 +79,6 @@ def fetch_province_series(table_id: int, label: str) -> pd.DataFrame:
         rows.append({"series_code": s["COD"], "series_name": s["Nombre"].strip(),
                       "n_points": len(data), "first_year": min(d["year"] for d in data)})
         time.sleep(0.15)
-    # keep whichever series for this concept has the longest history
     best = pd.DataFrame(rows).sort_values("n_points", ascending=False).iloc[0]
     print(f"  {label}: using {best.series_code} ({best.series_name}), {best.n_points} points from {best.first_year}")
     out = []

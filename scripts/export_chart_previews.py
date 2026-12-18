@@ -1,4 +1,3 @@
-# static png previews of the main charts
 
 from pathlib import Path
 
@@ -44,7 +43,6 @@ def main():
     con = duckdb.connect(str(DB_PATH), read_only=True)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    # the season
     season = con.execute("""
         select month, avg(travellers_foreign) as foreign, avg(travellers_domestic) as domestic
         from island_flow_clean group by month order by month
@@ -61,7 +59,6 @@ def main():
     fig.savefig(OUT_DIR / "01_season_shape.png", dpi=150)
     plt.close(fig)
 
-    # covid
     covid = con.execute("""
         select year, travellers_foreign from island_flow_clean
         where month = 8 and year between 2015 and 2026 order by year
@@ -79,7 +76,6 @@ def main():
     fig.savefig(OUT_DIR / "02_covid_recovery.png", dpi=150)
     plt.close(fig)
 
-    # san antonio vs sant josep
     cmp = con.execute("""
         select resort, month_date, occ_bedplaces_pct from ibiza_resort_monthly
         where resort in ('Sant Antoni de Portmany','Sant Josep de sa Talaia') order by month_date
@@ -98,8 +94,6 @@ def main():
     fig.savefig(OUT_DIR / "03_san_antonio_vs_bossa.png", dpi=150)
     plt.close(fig)
 
-    # price vs volume
-    # start from 2020-21, otherwise the covid drop squashes everything else
     bridge = con.execute("""
         with nights_by_year as (
             select year, sum(nights_foreign) as nights_foreign from island_flow_clean
@@ -135,7 +129,6 @@ def main():
     fig.savefig(OUT_DIR / "04_price_volume_bridge.png", dpi=150)
     plt.close(fig)
 
-    # other resorts
     display_name = {"Eivissa": "Ibiza Town", "Sant Antoni de Portmany": "San Antonio",
                      "Sant Josep de sa Talaia": "Playa d'en Bossa"}
     bench = con.execute("""
